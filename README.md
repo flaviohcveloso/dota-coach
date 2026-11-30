@@ -142,7 +142,7 @@ Optional upgrades, under Project → Settings → Environment Variables (redeplo
 | Add | You get |
 |---|---|
 | `ANTHROPIC_API_KEY` | AI-written reports and the AI Coach chat |
-| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (after running `supabase/migrations/0001_init.sql`) | Permanent storage of analyses and progress |
+| Supabase: Vercel project → **Storage** → **Create Database** → **Supabase** (sets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `POSTGRES_URL*` automatically) | Permanent storage of analyses and progress. Tables are created automatically on first request. |
 | `SESSION_SECRET` (32+ random chars) | Signed sessions tied to the Steam account, so the same profile works across devices |
 | `OPENDOTA_API_KEY`, `STRATZ_API_TOKEN` | Higher rate limits, exact positions |
 

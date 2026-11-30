@@ -15,9 +15,11 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@supabase/supabase-js": "^2.120.0",
+    "@types/pg": "^8.23.1",
     "clsx": "^2.1.1",
     "geist": "^1.9.2",
     "next": "15.5.29",
+    "pg": "^8.23.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "recharts": "^3.11.3",

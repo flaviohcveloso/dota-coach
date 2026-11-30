@@ -13,6 +13,8 @@ export const env = {
   supabaseUrl: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   sessionSecret: process.env.SESSION_SECRET || "",
+  // Set automatically by the Vercel Supabase integration; used only to create the tables on first run.
+  postgresUrl: process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || "",
   appUrl:
     process.env.APP_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
