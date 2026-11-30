@@ -46,15 +46,17 @@ export function MetricTrend({
 }: {
   title: string;
   data: Array<{ label: string; value: number | null }>;
-  format?: (v: number) => string;
+  format?: "decimal" | "int" | "pct" | "time";
   color?: string;
   lowerIsBetter?: boolean;
 }) {
   const pts = data.filter((d) => d.value != null) as Array<{ label: string; value: number }>;
-  const fmt = format ?? ((v: number) => String(Math.round(v * 100) / 100));
+  const fmt = (v: number) =>
+    format === "int" ? String(Math.round(v)) : format === "pct" ? `${Math.round(v)}%` : format === "time" ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, "0")}` : String(Math.round(v * 100) / 100);
   const first = pts[0]?.value;
   const last = pts[pts.length - 1]?.value;
-  const better = first != null && last != null ? (lowerIsBetter ? last < first : last > first) : null;
+  const better = first != null && last != null && last !== first ? (lowerIsBetter ? last < first : last > first) : null;
+  const gid = `g-${title.replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <div className="card p-4">
       <div className="mb-2 flex items-baseline justify-between">
@@ -71,9 +73,9 @@ export function MetricTrend({
       ) : (
         <div className="h-28">
           <ResponsiveContainer>
-            <AreaChart data={pts} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>
+            <AreaChart data={pts} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
               <defs>
-                <linearGradient id={`g-${title}`} x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={color} stopOpacity={0.25} />
                   <stop offset="100%" stopColor={color} stopOpacity={0} />
                 </linearGradient>
@@ -82,7 +84,7 @@ export function MetricTrend({
               <XAxis dataKey="label" hide />
               <YAxis {...AXIS} width={44} tickFormatter={(v) => fmt(Number(v))} />
               <Tooltip {...TT} formatter={(v) => [fmt(Number(v)), title]} />
-              <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2} fill={`url(#g-${title})`} isAnimationActive={false} dot={{ r: 3, fill: color, stroke: "#0d0f15", strokeWidth: 2 }} />
+              <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2} fill={`url(#${gid})`} isAnimationActive={false} dot={{ r: 3, fill: color, stroke: "#0d0f15", strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

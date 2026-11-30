@@ -5,7 +5,6 @@ import { MetricTrend } from "@/components/charts";
 import { HeroPortrait } from "@/components/media";
 import { Card, Empty, PageHeader, Pill, SectionTitle, Stat } from "@/components/ui";
 import { currentProfile } from "@/lib/auth/current";
-import { mmss } from "@/lib/format";
 import { summarizeProgress } from "@/lib/progress";
 import { getStore } from "@/lib/store";
 
@@ -75,13 +74,13 @@ export default async function ProgressPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <MetricTrend title="Performance score" data={pick("score")} />
         <MetricTrend title="KDA" data={pick("kda")} />
-        <MetricTrend title="GPM" data={pick("gpm")} format={(v) => String(Math.round(v))} />
-        <MetricTrend title="XPM" data={pick("xpm")} format={(v) => String(Math.round(v))} />
+        <MetricTrend title="GPM" data={pick("gpm")} format="int" />
+        <MetricTrend title="XPM" data={pick("xpm")} format="int" />
         <MetricTrend title="Deaths per game" data={pick("deaths")} lowerIsBetter color="#f0605a" />
         <MetricTrend title="Deaths before 15:00" data={pick("deathsBefore15")} lowerIsBetter color="#f0605a" />
-        <MetricTrend title="Teamfight participation %" data={pick("fightParticipationPct")} format={(v) => `${Math.round(v)}%`} />
+        <MetricTrend title="Teamfight participation %" data={pick("fightParticipationPct")} format="pct" />
         <MetricTrend title="Early deaths in lost fights" data={pick("firstOrSecondDeathInLostFights")} lowerIsBetter color="#f0605a" />
-        <MetricTrend title="First core item timing" data={pick("firstCoreItemTime")} format={(v) => mmss(v)} lowerIsBetter color="#c4b5fd" />
+        <MetricTrend title="First core item timing" data={pick("firstCoreItemTime")} format="time" lowerIsBetter color="#c4b5fd" />
       </div>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
