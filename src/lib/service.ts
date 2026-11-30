@@ -13,6 +13,14 @@ import { stratzPositions } from "./data/stratz";
 import { getStore } from "./store";
 import type { Assignment, CoachMemory, PatternTag, Profile, StoredAnalysis } from "./types";
 
+/** Hero names, plus item/ability names (so "Monkey King Bar" isn't mistaken for the hero). */
+export function groundingNames(c: Awaited<ReturnType<typeof getConstants>>): [string[], string[]] {
+  return [
+    Object.values(c.heroes).map((h) => h.localized_name),
+    [...Object.values(c.items).map((i) => i.dname ?? ""), ...Object.values(c.abilities).map((x) => x.dname ?? "")].filter(Boolean),
+  ];
+}
+
 const UNPARSED_TTL_MS = 10 * 60 * 1000;
 
 /** Loads a match from cache or OpenDota. Parsed matches are cached forever. */
@@ -143,7 +151,7 @@ export async function runAnalysis(profile: Profile, matchId: number, playerSlot:
   const normalized = normalizeMatch(raw, c, { stratzPositions: positions, deep });
   const analysis = analyzeMatch(normalized, playerSlot, c, bench);
   const history = await buildHistory(profile, matchId);
-  const report = await generateCoachReport(analysis, history, Object.values(c.heroes).map((h) => h.localized_name));
+  const report = await generateCoachReport(analysis, history, ...groundingNames(c));
 
   const stored: StoredAnalysis = {
     id: `${profile.id.replace(/[^a-z0-9]/gi, "")}-${matchId}-${playerSlot}`,

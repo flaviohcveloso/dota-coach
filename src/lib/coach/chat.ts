@@ -8,6 +8,7 @@ import { PATTERN_LABELS, type Profile, type StoredAnalysis } from "../types";
 import { buildGroundingContext, groundText } from "./grounding";
 import { buildCoachPayload } from "./prompt";
 import { getConstants } from "../data/constants";
+import { groundingNames } from "../service";
 
 const CHAT_SYSTEM = `You are the player's personal Immortal-rank Dota 2 coach inside a coaching app. You answer questions about their matches using ONLY the data provided below: their analysed matches (deterministic analysis + findings with timestamps and data sources), their progress summary and their training assignments.
 
@@ -95,7 +96,7 @@ export async function chatStream(profile: Profile, question: string, focusMatchI
   });
 
   const c = await getConstants();
-  const grounding = focus ? buildGroundingContext(focus.analysis, Object.values(c.heroes).map((h) => h.localized_name)) : null;
+  const grounding = focus ? buildGroundingContext(focus.analysis, ...groundingNames(c)) : null;
   // Times from other matches are valid too.
   if (grounding) for (const a of analyses) for (const t of a.analysis.timeline) grounding.times.push(t.time);
 

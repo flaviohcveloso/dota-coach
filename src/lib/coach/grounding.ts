@@ -13,9 +13,11 @@ export interface GroundingContext {
   heroesInMatch: Set<string>;
   allHeroNames: string[];
   findingIds: Set<string>;
+  /** Item/ability names that contain hero names (e.g. "Monkey King Bar"); masked before the hero check. */
+  masks: string[];
 }
 
-export function buildGroundingContext(a: StructuredAnalysis, allHeroNames: string[]): GroundingContext {
+export function buildGroundingContext(a: StructuredAnalysis, allHeroNames: string[], otherNames: string[] = []): GroundingContext {
   const times = new Set<number>();
   const add = (t: number | undefined | null) => {
     if (t != null && Number.isFinite(t)) times.add(Math.round(t));
@@ -53,16 +55,20 @@ export function buildGroundingContext(a: StructuredAnalysis, allHeroNames: strin
     heroesInMatch,
     allHeroNames: allHeroNames.map((h) => h.toLowerCase()),
     findingIds: new Set([...a.findings, ...a.heroNotes].map((f) => f.id)),
+    masks: [...new Set(["monkey king bar", ...otherNames.map((n) => n.toLowerCase())])].filter((n) =>
+      allHeroNames.some((h) => h.length >= 3 && n !== h.toLowerCase() && n.includes(h.toLowerCase())),
+    ),
   };
 }
 
 function sentenceProblem(s: string, g: GroundingContext): string | null {
-  for (const m of s.matchAll(/(?<![\d:])(\d{1,2}:\d{2})(?![\d:])/g)) {
+  for (const m of s.matchAll(/(?<![\d:])((?:(?<=^|[\s(])-)?\d{1,2}:\d{2})(?![\d:])/g)) {
     const t = parseMmss(m[1]);
     if (t == null) continue;
     if (!g.times.some((x) => Math.abs(x - t) <= 5)) return `timestamp ${m[1]} not found in match evidence`;
   }
-  const lower = s.toLowerCase();
+  let lower = s.toLowerCase();
+  for (const mask of g.masks) lower = lower.split(mask).join(" ");
   for (const h of g.allHeroNames) {
     if (h.length < 3 || g.heroesInMatch.has(h)) continue;
     // Whole-word match to avoid e.g. "Io" in "position"

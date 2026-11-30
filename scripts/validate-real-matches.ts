@@ -19,7 +19,7 @@ import { normalizeMatch, slotFromPlayerSlot } from "../src/lib/analysis/normaliz
 import { generateCoachReport } from "../src/lib/coach/report";
 import { getConstants } from "../src/lib/data/constants";
 import { isParsed, opendota } from "../src/lib/data/opendota";
-import { heroBenchmarks } from "../src/lib/service";
+import { groundingNames, heroBenchmarks } from "../src/lib/service";
 
 type Check = { ok: boolean; msg: string };
 
@@ -40,7 +40,7 @@ async function main() {
   const ids = process.argv.slice(2).map(Number).filter(Boolean);
   const matchIds = ids.length ? ids : await pickMatches();
   const c = await getConstants();
-  const heroNames = Object.values(c.heroes).map((h) => h.localized_name);
+  const [heroNames, otherNames] = groundingNames(c);
   let failures = 0;
 
   for (const id of matchIds) {
@@ -76,7 +76,7 @@ async function main() {
       }
       const saved = process.env.ANTHROPIC_API_KEY;
       delete process.env.ANTHROPIC_API_KEY;
-      const r = await generateCoachReport(a, null, heroNames);
+      const r = await generateCoachReport(a, null, heroNames, otherNames);
       if (saved) process.env.ANTHROPIC_API_KEY = saved;
       if (r.grounding.removedClaims.length)
         checks.push({ ok: false, msg: `${a.overview.hero} rule-based report had ${r.grounding.removedClaims.length} ungrounded claim(s), e.g. ${r.grounding.removedClaims[0]}` });
@@ -88,7 +88,7 @@ async function main() {
     if (process.env.ANTHROPIC_API_KEY) {
       const slot = 0;
       const a = analyzeMatch(m, slot, c, await heroBenchmarks(raw.players[0].hero_id));
-      const r = await generateCoachReport(a, null, heroNames);
+      const r = await generateCoachReport(a, null, heroNames, otherNames);
       console.log(`  AI report (${r.model}) for ${a.overview.hero}: removed ${r.grounding.removedClaims.length} claim(s); warnings: ${r.grounding.warnings.join("; ") || "none"}`);
       console.log(`  Takeaway: ${r.takeaway.summary}`);
     }

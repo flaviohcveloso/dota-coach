@@ -56,7 +56,7 @@ function firstTime(ids: string[], a: StructuredAnalysis): number | null {
   return times.length ? Math.min(...times) : null;
 }
 
-export async function generateCoachReport(a: StructuredAnalysis, history: CoachHistory | null, heroNames: string[]): Promise<CoachReport> {
+export async function generateCoachReport(a: StructuredAnalysis, history: CoachHistory | null, heroNames: string[], otherNames: string[] = []): Promise<CoachReport> {
   const allowed = assignmentPatterns().filter((p) => a.patterns.some((x) => x.tag === p));
   const allowedOrAll = allowed.length ? allowed : assignmentPatterns();
   let out: CoachOut | null = null;
@@ -92,7 +92,7 @@ export async function generateCoachReport(a: StructuredAnalysis, history: CoachH
   if (!out) out = deterministicReport(a, history, allowedOrAll);
 
   // ---- Grounding: strip anything the data cannot back up ------------------
-  const g = buildGroundingContext(a, heroNames);
+  const g = buildGroundingContext(a, heroNames, otherNames);
   const removed: string[] = [];
   const gt = (s: string) => groundText(s, g, removed);
   const toPoints = (ps: CoachOut["didWell"]): CoachPoint[] =>

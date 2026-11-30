@@ -144,6 +144,19 @@ describe("grounding (anti-fabrication)", () => {
     expect(out).not.toContain("Invoker");
     expect(removed).toHaveLength(2);
   });
+  it("handles pre-horn times and item names that contain hero names", () => {
+    const { a } = run();
+    a.fights[0].start = -36;
+    a.timeline.push({ time: -36, kind: "fight", label: "x", source: "replay" });
+    const g = buildGroundingContext(a, ["Monkey King", "Dragon Knight"], ["Monkey King Bar"]);
+    const removed: string[] = [];
+    expect(groundText("The fight at -0:36 was good. Buy a Monkey King Bar.", g, removed)).toContain("Monkey King Bar");
+    expect(removed).toEqual([]);
+    // "24:30-24:55" is a range (not a negative time); -0:37 is within ±5 s of the -0:36 fight; 25:40 is not in the data.
+    const out = groundText("Fight from 24:30-24:55 then -0:37. Then at 25:40 you misplayed.", g, removed);
+    expect(out).toContain("24:30-24:55");
+    expect(removed).toHaveLength(1);
+  });
 });
 
 describe("assignments", () => {
