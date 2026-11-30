@@ -23,10 +23,17 @@ import { heroBenchmarks } from "../src/lib/service";
 
 type Check = { ok: boolean; msg: string };
 
+/** Recent parsed matches, preferring normal-length All Pick / Captains Mode games (not Turbo). */
 async function pickMatches(): Promise<number[]> {
   const res = await fetch("https://api.opendota.com/api/parsedMatches");
   const list = (await res.json()) as Array<{ match_id: number }>;
-  return list.slice(0, 4).map((m) => m.match_id);
+  const picked: number[] = [];
+  for (const { match_id } of list.slice(0, 40)) {
+    if (picked.length >= 5) break;
+    const m = await opendota.match(match_id).catch(() => null);
+    if (m && [1, 2, 22].includes(m.game_mode) && m.duration > 25 * 60) picked.push(match_id);
+  }
+  return picked;
 }
 
 async function main() {
@@ -71,7 +78,8 @@ async function main() {
       delete process.env.ANTHROPIC_API_KEY;
       const r = await generateCoachReport(a, null, heroNames);
       if (saved) process.env.ANTHROPIC_API_KEY = saved;
-      if (r.grounding.removedClaims.length) checks.push({ ok: false, msg: `${a.overview.hero} rule-based report had ${r.grounding.removedClaims.length} ungrounded claims` });
+      if (r.grounding.removedClaims.length)
+        checks.push({ ok: false, msg: `${a.overview.hero} rule-based report had ${r.grounding.removedClaims.length} ungrounded claim(s), e.g. ${r.grounding.removedClaims[0]}` });
       console.log(
         `  ${a.overview.hero.padEnd(20)} pos ${a.overview.position ?? "?"} score ${a.overview.score.toFixed(1).padStart(4)} · findings ${a.findings.length + a.heroNotes.length} · fights ${a.fights.length} · deaths analysed ${a.deaths.length}/${a.overview.deaths} · top: ${a.patterns[0]?.tag ?? "-"}`,
       );

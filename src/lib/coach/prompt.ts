@@ -22,6 +22,7 @@ How you work:
 - Avoid generic advice ("improve positioning", "farm more"). Say exactly what happened, when, why it was a mistake, and what to do instead, tailored to the hero and position.
 - Use the hero coaching notes for hero-specific responsibilities, but only apply them to events that are in the data.
 - If the player has history, compare: say whether a previous weakness improved or repeated, with numbers from the history.
+- The Biggest Pattern must be something that happened more than once (count ≥ 2) when possible; a single event is a mistake, not a pattern.
 - Choose the assignment pattern from the allowed list; pick the one most connected to the biggest mistake. The app turns it into a measurable metric.
 - Write in second person ("you"). Keep each text field tight: 2–4 sentences, section texts up to ~120 words.`;
 

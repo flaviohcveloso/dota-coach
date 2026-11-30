@@ -148,7 +148,9 @@ function deterministicReport(a: StructuredAnalysis, history: CoachHistory | null
   const strengths = all.filter((f) => f.polarity === "strength").sort((x, y) => y.impact - x.impact);
   const mistakes = all.filter((f) => f.polarity === "mistake").sort((x, y) => y.impact - x.impact);
   const top = mistakes[0];
-  const topPattern = a.patterns.find((p) => allowed.includes(p.tag) && !["good_fight_impact", "strong_laning", "efficient_farming"].includes(p.tag));
+  const negative = a.patterns.filter((p) => allowed.includes(p.tag) && !["good_fight_impact", "strong_laning", "efficient_farming"].includes(p.tag));
+  // A "pattern" should recur: prefer tags seen at least twice in the match.
+  const topPattern = negative.find((p) => p.count >= 2) ?? negative[0];
   const pt = (f: Finding) => ({ title: f.title, text: `${f.detail}${f.time != null ? ` (${mmss(f.time)})` : ""}`, findingIds: [f.id] });
   const o = a.overview;
   const pos = o.position ? POSITION_NAMES[o.position] : "your role";

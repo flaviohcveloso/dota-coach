@@ -4,7 +4,7 @@ import { abilityLabel, itemLabel, type Ctx } from "./context";
 import { distanceCells, isEnemyHalf, zoneName } from "./geo";
 
 const OBS_RADIUS_CELLS = 12; // ~1600 units day vision
-const OBJECTIVE_WINDOW = 75; // seconds after a death in which a lost objective counts
+const OBJECTIVE_WINDOW = 60; // seconds after a death in which a lost objective counts
 
 export function analyzeDeaths(ctx: Ctx, fights: FightAnalysis[]): { deaths: DeathAnalysis[]; findings: Finding[] } {
   const { m, me } = ctx;
@@ -58,7 +58,8 @@ export function analyzeDeaths(ctx: Ctx, fights: FightAnalysis[]): { deaths: Deat
     if (location && isEnemyHalf(location, me.team) && (!fight || fight.outcome === "lost")) tags.push("overextension");
 
     // Objectives lost shortly after.
-    const objectiveLost: ObjectiveEvent[] = (m.objectives ?? []).filter((o) => {
+    // Deaths in fights your team won don't "give" objectives.
+    const objectiveLost: ObjectiveEvent[] = fight?.outcome === "won" ? [] : (m.objectives ?? []).filter((o) => {
       if (o.time < k.time || o.time > k.time + OBJECTIVE_WINDOW) return false;
       if (["tower", "barracks", "ancient"].includes(o.kind)) return o.team === me.team;
       if (o.kind === "roshan" || o.kind === "tormentor") return o.team != null && o.team !== me.team;
@@ -85,7 +86,7 @@ export function analyzeDeaths(ctx: Ctx, fights: FightAnalysis[]): { deaths: Deat
     const impact = Math.min(
       100,
       25 +
-        objectiveLost.length * 18 +
+        Math.min(2, objectiveLost.length) * 10 +
         (fight?.outcome === "lost" ? 15 : 0) +
         (k.time > 30 * 60 ? 12 : k.time > 20 * 60 ? 6 : 0) +
         (avoidable === "likely" ? 15 : 0),
