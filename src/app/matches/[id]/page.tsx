@@ -8,14 +8,26 @@ import { HeroPortrait, ItemIcon, RankBadge } from "@/components/media";
 import { Card, EvidenceList, Pill, ScoreRing, SectionTitle, SourceBadge, Stat } from "@/components/ui";
 import { currentProfile } from "@/lib/auth/current";
 import { abilityImg, mmss, prettyName, signed } from "@/lib/format";
+import { runAnalysis } from "@/lib/service";
 import { getStore } from "@/lib/store";
 import { PATTERN_LABELS, POSITION_NAMES, type CoachPoint, type Finding } from "@/lib/types";
 import { ReanalyzeButton } from "./reanalyze";
 import { MatchTimeline } from "./timeline";
 
+export const maxDuration = 300;
+
 export default async function MatchReport({ params }: { params: Promise<{ id: string }> }) {
   const profile = await currentProfile();
-  const stored = await getStore().getAnalysis((await params).id);
+  const id = decodeURIComponent((await params).id);
+  let stored = await getStore().getAnalysis(id);
+  if (!stored) {
+    // Without a shared database (e.g. a zero-config Vercel deploy) the analysis may have been saved
+    // on a different server instance. The id encodes owner, match and player, so rebuild it here.
+    const m = id.match(/^([a-z0-9]+)-(\d+)-(\d+)$/i);
+    if (m && m[1] === profile.id.replace(/[^a-z0-9]/gi, "")) {
+      stored = await runAnalysis(profile, Number(m[2]), Number(m[3])).catch(() => null);
+    }
+  }
   if (!stored || stored.ownerId !== profile.id) notFound();
   const { analysis: a, report: r } = stored;
   const o = a.overview;
