@@ -14,7 +14,7 @@ export const env = {
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   sessionSecret: process.env.SESSION_SECRET || "",
   appUrl: process.env.APP_URL || "http://localhost:3000",
-  dataDir: process.env.DATA_DIR || ".data",
+  dataDir: process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/dota-coach" : ".data"), // Vercel: only /tmp is writable (ephemeral)
 };
 
 export function capabilities() {

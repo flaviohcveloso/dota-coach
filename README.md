@@ -128,3 +128,10 @@ services/replay-parser/  deep replay service (Docker)
 scripts/                 real-match validation
 tests/                   unit tests (synthetic fixtures are clearly labelled as such)
 ```
+
+## Deploying to Vercel
+
+1. Import the GitHub repo at [vercel.com/new](https://vercel.com/new). The defaults work (framework Next.js). Set the install command to `npm install --legacy-peer-deps`.
+2. Create a Supabase project and run `supabase/migrations/0001_init.sql` in its SQL editor. **This is required on Vercel**: the server filesystem is temporary, so without Supabase, analyses and progress are lost between requests.
+3. In Vercel → Settings → Environment Variables, add `SESSION_SECRET` (a long random string, e.g. `openssl rand -hex 32`), `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and optionally `OPENDOTA_API_KEY` / `STRATZ_API_TOKEN`.
+4. Set `APP_URL` to your deployment URL (e.g. `https://dota-coach.vercel.app`) so Steam sign-in redirects back correctly, then redeploy.
