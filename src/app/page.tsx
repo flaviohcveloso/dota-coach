@@ -1,103 +1,96 @@
-import Image from "next/image";
+import Link from "next/link";
+import { AssignmentCard } from "@/components/assignment-card";
+import { Sparkline } from "@/components/charts";
+import { MatchRow } from "@/components/match-row";
+import { RankBadge } from "@/components/media";
+import { Card, Empty, LinkButton, PageHeader, Pill, SectionTitle, Stat } from "@/components/ui";
+import { currentProfile } from "@/lib/auth/current";
+import { summarizeProgress } from "@/lib/progress";
+import { getStore } from "@/lib/store";
 
-export default function Home() {
+export default async function Overview() {
+  const profile = await currentProfile();
+  const store = getStore();
+  const [analyses, assignments] = await Promise.all([store.listAnalyses(profile.id, 50), store.listAssignments(profile.id)]);
+  const progress = summarizeProgress(analyses, assignments);
+  const active = assignments.find((a) => a.status === "active");
+  const weaknesses = progress.recurring.filter((r) => !r.positive).slice(0, 4);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <PageHeader
+        title={profile.personaName ? `Welcome back, ${profile.personaName}` : "Your Dota coach"}
+        subtitle="Paste a match, get an evidence-based review, and work on one thing at a time."
+        right={<LinkButton href="/analyze">Analyze a match</LinkButton>}
+      />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {analyses.length === 0 ? (
+        <Empty title="No matches analysed yet">
+          Paste a match ID or a Dotabuff/OpenDota link on the <Link className="text-accent-2 underline" href="/analyze">Analyze Match</Link> page. Sign in with Steam in{" "}
+          <Link className="text-accent-2 underline" href="/settings">Settings</Link> so the coach recognises you automatically.
+        </Empty>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <div className="flex flex-wrap items-center gap-6">
+              <RankBadge rankTier={profile.rankTier} size="lg" />
+              <div className="grid flex-1 grid-cols-2 gap-5 sm:grid-cols-4">
+                <Stat label="Matches analysed" value={progress.matches} />
+                <Stat label="Win rate" value={progress.winRate != null ? `${progress.winRate}%` : "—"} />
+                <Stat label="Avg score" value={progress.avgScore?.toFixed(1) ?? "—"} />
+                <Stat label="Avg KDA" value={progress.avgKda?.toFixed(2) ?? "—"} />
+              </div>
+            </div>
+            <div className="mt-6">
+              <div className="mb-2 text-xs text-muted">Performance score, oldest → newest</div>
+              <Sparkline data={progress.series.map((s) => ({ x: s.matchId, y: s.score, win: s.win }))} />
+            </div>
+          </Card>
+
+          {active ? (
+            <AssignmentCard a={active} />
+          ) : (
+            <Card>
+              <SectionTitle title="Training assignment" />
+              <p className="text-sm text-muted">Analyse a match to get your next assignment.</p>
+            </Card>
+          )}
+
+          <Card className="lg:col-span-2">
+            <SectionTitle title="Recent matches" right={<Link href="/matches" className="text-xs text-muted hover:text-ink">View all →</Link>} />
+            <div className="-mx-3">{analyses.slice(0, 6).map((a) => <MatchRow key={a.id} a={a} />)}</div>
+          </Card>
+
+          <Card>
+            <SectionTitle title="Main weaknesses" right={<Link href="/progress" className="text-xs text-muted hover:text-ink">Progress →</Link>} />
+            {weaknesses.length ? (
+              <ul className="space-y-3">
+                {weaknesses.map((w) => (
+                  <li key={w.tag} className="flex items-center justify-between gap-3 text-sm">
+                    <span>{w.label}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="tabular text-xs text-muted">{w.matches}×</span>
+                      <Pill tone={w.trend === "improving" ? "good" : w.trend === "worsening" ? "bad" : "neutral"}>{w.trend}</Pill>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">No recurring weaknesses yet.</p>
+            )}
+            {profile.coachMemory.strengths.length > 0 && (
+              <>
+                <div className="mb-2 mt-5 text-xs uppercase tracking-wider text-faint">Strengths</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {progress.recurring.filter((r) => r.positive).slice(0, 3).map((s) => (
+                    <Pill key={s.tag} tone="good">{s.label}</Pill>
+                  ))}
+                </div>
+              </>
+            )}
+          </Card>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      )}
+    </>
   );
 }

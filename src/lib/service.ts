@@ -97,7 +97,7 @@ function updateMemory(mem: CoachMemory, a: StoredAnalysis): CoachMemory {
   const strengths = [...mem.strengths.map((x) => ({ ...x }))];
   const weaknesses = [...mem.weaknesses.map((x) => ({ ...x }))];
   const positive: PatternTag[] = ["good_fight_impact", "strong_laning", "efficient_farming"];
-  for (const p of a.analysis.patterns.slice(0, 4)) (positive.includes(p.tag) ? bump(strengths, p.tag) : bump(weaknesses, p.tag));
+  for (const p of a.analysis.patterns.slice(0, 4)) bump(positive.includes(p.tag) ? strengths : weaknesses, p.tag);
   strengths.sort((x, y) => y.count - x.count);
   weaknesses.sort((x, y) => y.count - x.count);
   return { ...mem, strengths: strengths.slice(0, 12), weaknesses: weaknesses.slice(0, 12) };
@@ -137,7 +137,7 @@ export async function runAnalysis(profile: Profile, matchId: number, playerSlot:
   const heroId = raw.players.find((p) => (p.player_slot >= 128 ? p.player_slot - 123 : p.player_slot) === playerSlot)?.hero_id;
   const [positions, deep, bench] = await Promise.all([
     stratzPositions(matchId),
-    isParsed(raw) ? fetchDeepReplay(raw) : Promise.resolve(null),
+    isParsed(raw) ? fetchDeepReplay(raw, Object.fromEntries(Object.values(c.heroes).map((h) => [h.id, h.name]))) : Promise.resolve(null),
     heroId ? heroBenchmarks(heroId) : Promise.resolve(null),
   ]);
   const normalized = normalizeMatch(raw, c, { stratzPositions: positions, deep });

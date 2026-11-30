@@ -20,7 +20,7 @@ const HEROES = [
 ] as const;
 
 export function syntheticConstants(): Constants {
-  const heroes = Object.fromEntries(
+  const heroes: Record<string, { id: number; name: string; localized_name: string; primary_attr: string; attack_type: string; roles: string[]; img: string }> = Object.fromEntries(
     HEROES.map(([id, name, loc]) => [String(id), { id, name, localized_name: loc, primary_attr: "all", attack_type: "Melee", roles: [], img: "" }]),
   );
   // add a hero not in the match, to test hero-name grounding

@@ -1,0 +1,23 @@
+# Deep replay parsing stack: odota/parser (Java/Clarity) + our reducer service.
+# Usage:  REPLAY_SERVICE_SECRET=changeme docker compose up -d
+# Then set REPLAY_SERVICE_URL=http://localhost:5700 and the same secret in the app's .env.local
+services:
+  parser:
+    image: odota/parser
+    restart: unless-stopped
+    # Parsing a 40-minute replay needs ~1-2 GB RAM.
+    mem_limit: 3g
+  replay-service:
+    build: .
+    restart: unless-stopped
+    environment:
+      PARSER_URL: http://parser:5600
+      REPLAY_SERVICE_SECRET: ${REPLAY_SERVICE_SECRET:?set REPLAY_SERVICE_SECRET}
+    ports:
+      - "5700:5700"
+    volumes:
+      - replay-cache:/data
+    depends_on:
+      - parser
+volumes:
+  replay-cache:
