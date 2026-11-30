@@ -131,7 +131,19 @@ tests/                   unit tests (synthetic fixtures are clearly labelled as 
 
 ## Deploying to Vercel
 
-1. Import the GitHub repo at [vercel.com/new](https://vercel.com/new). The defaults work (framework Next.js). Set the install command to `npm install --legacy-peer-deps`.
-2. Create a Supabase project and run `supabase/migrations/0001_init.sql` in its SQL editor. **This is required on Vercel**: the server filesystem is temporary, so without Supabase, analyses and progress are lost between requests.
-3. In Vercel → Settings → Environment Variables, add `SESSION_SECRET` (a long random string, e.g. `openssl rand -hex 32`), `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and optionally `OPENDOTA_API_KEY` / `STRATZ_API_TOKEN`.
-4. Set `APP_URL` to your deployment URL (e.g. `https://dota-coach.vercel.app`) so Steam sign-in redirects back correctly, then redeploy.
+**Zero config works:** import the repo at [vercel.com/new](https://vercel.com/new), set the install command to `npm install --legacy-peer-deps`, and deploy. No environment variables are needed. Without any keys you get:
+
+- rule-based coaching reports (no AI writing or chat),
+- private guest sessions (a random unguessable id in a cookie); Steam sign-in links to that guest session,
+- temporary storage in `/tmp`, so analyses and progress can disappear when Vercel recycles the server.
+
+Optional upgrades, under Project → Settings → Environment Variables (redeploy afterwards):
+
+| Add | You get |
+|---|---|
+| `ANTHROPIC_API_KEY` | AI-written reports and the AI Coach chat |
+| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (after running `supabase/migrations/0001_init.sql`) | Permanent storage of analyses and progress |
+| `SESSION_SECRET` (32+ random chars) | Signed sessions tied to the Steam account, so the same profile works across devices |
+| `OPENDOTA_API_KEY`, `STRATZ_API_TOKEN` | Higher rate limits, exact positions |
+
+`APP_URL` is detected automatically on Vercel.

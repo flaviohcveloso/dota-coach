@@ -13,7 +13,11 @@ export const env = {
   supabaseUrl: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   sessionSecret: process.env.SESSION_SECRET || "",
-  appUrl: process.env.APP_URL || "http://localhost:3000",
+  appUrl:
+    process.env.APP_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "http://localhost:3000",
   dataDir: process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/dota-coach" : ".data"), // Vercel: only /tmp is writable (ephemeral)
 };
 

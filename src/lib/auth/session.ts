@@ -4,11 +4,21 @@
  */
 export const SESSION_COOKIE = "dc_session";
 
-function secret(): string {
+/**
+ * With SESSION_SECRET set, cookies are HMAC-signed. Without it (zero-config deploys), the app
+ * runs in "guest-token" mode: the cookie carries a random guest id (122 bits of entropy) that
+ * works as a bearer token and is unguessable, so no signature is needed. Ids that could be
+ * guessed (e.g. "steam:<account_id>") are only ever accepted from signed cookies.
+ */
+export function hasSessionSecret(): boolean {
   const s = process.env.SESSION_SECRET;
-  if (s && s.length >= 16) return s;
-  if (process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET must be set (at least 16 characters) in production.");
-  return "dev-only-insecure-session-secret";
+  return !!s && s.length >= 16;
+}
+const UNSIGNED = "guest";
+const GUEST_ID = /^local:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+function secret(): string {
+  return process.env.SESSION_SECRET as string;
 }
 
 const enc = new TextEncoder();
@@ -34,6 +44,10 @@ export interface SessionPayload {
 
 export async function signSession(p: SessionPayload): Promise<string> {
   const body = b64url(enc.encode(JSON.stringify(p)));
+  if (!hasSessionSecret()) {
+    if (!GUEST_ID.test(p.pid)) throw new Error("Only guest sessions can be issued without SESSION_SECRET.");
+    return `${body}.${UNSIGNED}`;
+  }
   return `${body}.${await hmac(body)}`;
 }
 
@@ -41,11 +55,20 @@ export async function verifySession(token: string | undefined | null): Promise<S
   if (!token) return null;
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
+  if (!hasSessionSecret()) {
+    if (sig !== UNSIGNED) return null;
+    const p = parse(body);
+    return p && GUEST_ID.test(p.pid) ? p : null;
+  }
   const expected = await hmac(body);
   if (expected.length !== sig.length) return null;
   let diff = 0;
   for (let i = 0; i < sig.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
   if (diff !== 0) return null;
+  return parse(body);
+}
+
+function parse(body: string): SessionPayload | null {
   try {
     const p = JSON.parse(fromB64url(body)) as SessionPayload;
     return typeof p.pid === "string" ? p : null;

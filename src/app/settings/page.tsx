@@ -14,8 +14,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     ["OpenDota API key", caps.opendotaKey, "OPENDOTA_API_KEY", "Optional. Raises OpenDota rate limits."],
     ["STRATZ", caps.stratz, "STRATZ_API_TOKEN", "Optional. Exact position 1–5 for every player."],
     ["Deep replay service", caps.replayService, "REPLAY_SERVICE_URL", "Optional. Exact cast order, positions at deaths, nearby allies."],
-    ["Supabase database", caps.supabase, "SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY", `Optional. Currently using the ${getStore().kind === "supabase" ? "Supabase" : "local file"} store.`],
-    ["Session secret", caps.sessionSecret, "SESSION_SECRET", "Required in production."],
+    ["Supabase database", caps.supabase, "SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY", getStore().kind === "supabase" ? "Saving analyses and progress in Supabase." : process.env.VERCEL ? "Not set: on Vercel, saved analyses and progress are temporary and can disappear. Add Supabase to keep them." : "Optional. Currently using the local file store."],
+    ["Session secret", caps.sessionSecret, "SESSION_SECRET", "Optional. Without it you get a private guest session; Steam sign-in links to that session."],
   ];
   return (
     <>
