@@ -1,5 +1,7 @@
 # Dota Coach
 
+**Live app: https://dota-ai-analytics.vercel.app**
+
 An AI-powered Dota 2 match analyzer and personal coaching platform. Paste a match ID, pick your hero,
 and get a review that explains **why** you won or lost, the decisions that mattered most, and **one
 measurable assignment** for your next three games. It remembers your previous analyses and tracks
@@ -90,7 +92,7 @@ With no keys at all, the app runs with OpenDota's free tier, a local JSON store 
 | `ANTHROPIC_API_KEY` | for AI reports & chat | [console.anthropic.com](https://console.anthropic.com/) → API Keys. Model defaults to `claude-opus-5-5` (`ANTHROPIC_MODEL` to override). |
 | `OPENDOTA_API_KEY` | optional | [opendota.com/api-keys](https://www.opendota.com/api-keys) — higher rate limits. |
 | `STRATZ_API_TOKEN` | optional | Sign in at [stratz.com/api](https://stratz.com/api) with Steam and create a token. |
-| `APP_URL` | for Steam sign-in | Public URL of the app (e.g. `https://dota-coach.vercel.app`). |
+| `APP_URL` | for Steam sign-in | Public URL of the app (e.g. `https://dota-ai-analytics.vercel.app`). |
 | `SESSION_SECRET` | in production | Any random 32+ char string, e.g. `openssl rand -hex 32`. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | optional | Create a project at [supabase.com](https://supabase.com), run `supabase/migrations/0001_init.sql` in the SQL editor, then copy the Project URL and `service_role` key from Project Settings → API. Without these, data is stored in `DATA_DIR`. |
 | `REPLAY_SERVICE_URL`, `REPLAY_SERVICE_SECRET` | optional | Run `services/replay-parser` (see its README) and point these at it. |
